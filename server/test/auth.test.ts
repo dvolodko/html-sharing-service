@@ -56,4 +56,14 @@ describe('auth', () => {
     expect((await mod.get('/api/admin/users')).status).toBe(403);
     expect((await newAgent().get('/api/admin/users')).status).toBe(401);
   });
+
+  it("returns audit entries with meta always present (login has no meta)", async () => {
+    const admin = await loginAs("root", "admin");
+    await new Promise((r) => setTimeout(r, 50)); // audit writes are fire-and-forget
+    const res = await admin.get("/api/admin/audit");
+    expect(res.status).toBe(200);
+    const login = res.body.items.find((i: { action: string }) => i.action === "login");
+    expect(login).toBeTruthy();
+    expect(login.meta).toEqual({});
+  });
 });

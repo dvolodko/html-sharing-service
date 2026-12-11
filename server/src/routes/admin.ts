@@ -122,7 +122,7 @@ export function adminRouter() {
         actorType: i.actorType,
         actorLabel: i.actorLabel,
         fileTitle: i.fileTitle,
-        meta: i.meta,
+        meta: i.meta ?? {}, // Mongoose drops empty objects on save
         ip: i.ip,
         createdAt: i.createdAt,
       })),

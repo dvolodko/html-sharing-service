@@ -98,7 +98,7 @@ function Header({ file }: { file: FileDetails }) {
       <p className="mt-1 text-sm text-slate-500">
         {file.author?.displayName} · v{file.versionCount} · оновлено {timeAgo(file.updatedAt)} · {formatBytes(file.sizeBytes)}
       </p>
-      <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-white p-2 pl-3">
+      <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-surface p-2 pl-3">
         <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Постійне посилання</span>
         <code className="min-w-0 flex-1 truncate text-sm text-slate-700">{shareLink(file.slug)}</code>
         <CopyButton text={shareLink(file.slug)} />
@@ -421,7 +421,7 @@ function DangerSection({ file }: { file: FileDetails }) {
     onError: (e) => toast(e.message, 'error'),
   });
   return (
-    <section className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-white p-5">
+    <section className="flex flex-wrap items-center gap-3 rounded-xl border border-red-200 bg-surface p-5">
       <div className="flex-1">
         <h2 className="font-semibold text-red-700">Видалити документ</h2>
         <p className="text-sm text-slate-500">Посилання перестане працювати для всіх, а паролі буде відкликано.</p>

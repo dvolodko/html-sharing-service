@@ -22,7 +22,8 @@ const ACTIONS: Record<string, string> = {
   viewer_unlock_failed: 'Невірний пароль доступу',
 };
 
-function describeMeta(m: Record<string, unknown>) {
+function describeMeta(m: Record<string, unknown> | null | undefined) {
+  if (!m) return '';
   const parts: string[] = [];
   if (m.number) parts.push(`v${m.number}`);
   if (m.from && typeof m.from === 'number') parts.push(`з v${m.from}`);

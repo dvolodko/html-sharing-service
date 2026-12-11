@@ -6,6 +6,14 @@
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>HTML Share</title>
+    <script>
+      // Apply the theme before first paint (no light flash). Mirrors src/theme.ts.
+      try {
+        var t = localStorage.getItem("hs-theme");
+        if (t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches))
+          document.documentElement.classList.add("dark");
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router';
 import { useLogout, useMe } from '../auth';
+import { ThemeToggle } from './ThemeToggle';
 
 export function Logo() {
   return (
@@ -21,7 +22,7 @@ export function Layout() {
 
   return (
     <div className="min-h-full">
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-surface/90 backdrop-blur">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
           <Logo />
           <nav className="flex gap-1">
@@ -39,7 +40,8 @@ export function Layout() {
               </>
             )}
           </nav>
-          <div className="relative ml-auto">
+          <ThemeToggle className="btn-ghost ml-auto px-2" />
+          <div className="relative">
             <button className="btn-ghost" onClick={() => setMenu((v) => !v)}>
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-100 text-xs font-semibold text-indigo-700">
                 {me?.displayName.slice(0, 1).toUpperCase()}

@@ -19,7 +19,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const colors: Record<Kind, string> = {
     success: 'bg-emerald-600',
     error: 'bg-red-600',
-    info: 'bg-slate-800',
+    info: 'bg-gray-800',
   };
   return (
     <Ctx.Provider value={push}>

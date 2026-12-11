@@ -136,7 +136,7 @@ export function FilesPage() {
       {uploadOpen && <UploadModal initialFile={droppedFile} onClose={() => setUploadOpen(false)} />}
       {dragging && !uploadOpen && (
         <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center bg-indigo-600/10 backdrop-blur-[1px]">
-          <div className="rounded-2xl border-2 border-dashed border-indigo-500 bg-white px-10 py-8 text-lg font-medium text-indigo-700 shadow-xl">
+          <div className="rounded-2xl border-2 border-dashed border-indigo-500 bg-surface px-10 py-8 text-lg font-medium text-indigo-700 shadow-xl">
             Відпустіть, щоб додати документ
           </div>
         </div>

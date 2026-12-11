@@ -18,7 +18,7 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-slate-900/40 p-4 pt-[10vh]" onMouseDown={onClose}>
+    <div className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/50 p-4 pt-[10vh]" onMouseDown={onClose}>
       <div
         className={`card w-full ${wide ? 'max-w-2xl' : 'max-w-md'} p-6 shadow-xl`}
         onMouseDown={(e) => e.stopPropagation()}

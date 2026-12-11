@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { api, type User } from '../api';
 import { useMe } from '../auth';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 export function LoginPage() {
   const { data: me } = useMe();
@@ -34,6 +35,7 @@ export function LoginPage() {
 
   return (
     <div className="flex min-h-full items-center justify-center p-4">
+      <ThemeToggle className="btn-ghost fixed right-3 top-3 px-2" />
       <form onSubmit={submit} className="card w-full max-w-sm p-8">
         <div className="mb-6 flex flex-col items-center gap-2 text-center">
           <img src="/favicon.svg" alt="" className="h-10 w-10" />

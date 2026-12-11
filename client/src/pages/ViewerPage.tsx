@@ -5,6 +5,7 @@ import { api, ApiError, type ViewerMeta } from '../api';
 import { formatDate, shareLink, timeAgo } from '../format';
 import { CopyButton } from '../components/CopyButton';
 import { FullPageSpinner } from '../components/Guards';
+import { ThemeToggle } from '../components/ThemeToggle';
 
 /** Mirrors SANDBOX_FLAGS on the server. Never add allow-same-origin. */
 const SANDBOX =
@@ -58,9 +59,9 @@ function Frame({ slug, meta }: { slug: string; meta: ViewerMeta }) {
   const outdated = src && meta.version > src.version;
 
   return (
-    <div className="flex h-full flex-col bg-white">
+    <div className="flex h-dvh flex-col overflow-hidden bg-surface">
       {!barHidden && (
-        <div className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-3 text-sm">
+        <div className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-surface px-3 text-sm">
           {meta.access === 'user' && (
             <Link to="/" className="btn-ghost btn-sm" title="До списку документів">
               ←
@@ -83,6 +84,7 @@ function Frame({ slug, meta }: { slug: string; meta: ViewerMeta }) {
               Керувати
             </Link>
           )}
+          <ThemeToggle className="btn-ghost btn-sm" />
           <button className="btn-ghost btn-sm" title="На весь екран" onClick={() => frame.current?.requestFullscreen?.()}>
             ⛶
           </button>
@@ -93,7 +95,7 @@ function Frame({ slug, meta }: { slug: string; meta: ViewerMeta }) {
       )}
       {barHidden && (
         <button
-          className="fixed right-2 top-2 z-10 rounded-md bg-slate-900/60 px-2 py-1 text-xs text-white opacity-40 hover:opacity-100"
+          className="fixed right-2 top-2 z-10 rounded-md bg-black/60 px-2 py-1 text-xs text-white opacity-40 hover:opacity-100"
           onClick={() => setBarHidden(false)}
           title="Показати панель"
         >
@@ -103,16 +105,18 @@ function Frame({ slug, meta }: { slug: string; meta: ViewerMeta }) {
       {error ? (
         <Message title="Не вдалося завантажити документ" text={error} />
       ) : src ? (
-        <iframe
-          ref={frame}
-          key={src.url}
-          src={src.url}
-          title={meta.title}
-          sandbox={SANDBOX}
-          allow="fullscreen; clipboard-write"
-          referrerPolicy="no-referrer"
-          className="w-full flex-1 border-0"
-        />
+        <div className="relative min-h-0 flex-1">
+          <iframe
+            ref={frame}
+            key={src.url}
+            src={src.url}
+            title={meta.title}
+            sandbox={SANDBOX}
+            allow="fullscreen; clipboard-write"
+            referrerPolicy="no-referrer"
+            className="absolute inset-0 h-full w-full border-0"
+          />
+        </div>
       ) : (
         <FullPageSpinner />
       )}
@@ -141,6 +145,7 @@ function PasswordGate({ slug }: { slug: string }) {
 
   return (
     <div className="flex min-h-full items-center justify-center p-4">
+      <ThemeToggle className="btn-ghost fixed right-3 top-3 px-2" />
       <form onSubmit={submit} className="card w-full max-w-sm p-8">
         <div className="mb-6 text-center">
           <div className="mb-2 text-3xl">🔒</div>
