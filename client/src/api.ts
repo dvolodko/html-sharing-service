@@ -119,3 +119,17 @@ export interface AuditItem {
   ip: string;
   createdAt: string;
 }
+
+/** Network errors and 5xx are what a sleeping/starting server returns. */
+export function isTransient(e: unknown) {
+  return e instanceof ApiError && (e.status === 0 || e.status >= 500);
+}
+
+/**
+ * React Query retry policy for the first request of a page: keep retrying
+ * every 3 s while the server wakes up (~2.5 min max).
+ */
+export const wakeRetry = {
+  retry: (count: number, e: Error) => isTransient(e) && count < 50,
+  retryDelay: 3000,
+};

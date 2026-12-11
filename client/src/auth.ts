@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError, type User } from './api';
+import { api, ApiError, wakeRetry, type User } from './api';
 
 export function useMe() {
   return useQuery({
@@ -13,6 +13,7 @@ export function useMe() {
       }
     },
     staleTime: 5 * 60 * 1000,
+    ...wakeRetry,
   });
 }
 

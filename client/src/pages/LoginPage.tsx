@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { api, type User } from '../api';
 import { useMe } from '../auth';
 import { ThemeToggle } from '../components/ThemeToggle';
+import { InlineWaking } from '../components/ServerWaking';
 
 export function LoginPage() {
   const { data: me } = useMe();
@@ -61,6 +62,7 @@ export function LoginPage() {
         <button className="btn-primary w-full" disabled={busy || !username || !password}>
           {busy ? 'Вхід…' : 'Увійти'}
         </button>
+        <InlineWaking active={busy} />
         <p className="mt-4 text-center text-xs text-slate-400">Облікові записи створює адміністратор.</p>
       </form>
     </div>

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { api, ApiError, type ViewerMeta } from '../api';
+import { api, ApiError, isTransient, wakeRetry, type ViewerMeta } from '../api';
+import { ServerLoading, ServerUnavailable } from '../components/ServerWaking';
 import { formatDate, shareLink, timeAgo } from '../format';
 import { CopyButton } from '../components/CopyButton';
 import { FullPageSpinner } from '../components/Guards';
@@ -16,7 +17,7 @@ export function ViewerPage() {
   const meta = useQuery({
     queryKey: ['viewer', slug],
     queryFn: () => api<{ file: ViewerMeta }>(`/v/${slug}`).then((r) => r.file),
-    retry: (n, e) => !(e instanceof ApiError && e.status < 500) && n < 2,
+    ...wakeRetry,
     // Check for newer versions every minute.
     refetchInterval: 60_000,
   });
@@ -28,10 +29,11 @@ export function ViewerPage() {
     };
   }, [meta.data]);
 
-  if (meta.isLoading) return <FullPageSpinner text="Відкриваю документ…" />;
+  if (meta.isLoading) return <ServerLoading text="Відкриваю документ…" />;
   const err = meta.error;
   if (err instanceof ApiError && err.code === 'password_required') return <PasswordGate slug={slug} />;
   if (err instanceof ApiError && err.status === 404) return <Message title="Документ не знайдено" text="Можливо, його видалили або посилання неправильне." />;
+  if (isTransient(err)) return <ServerUnavailable message={err!.message} onRetry={() => meta.refetch()} />;
   if (err || !meta.data) return <Message title="Не вдалося відкрити" text={err?.message ?? ''} />;
   return <Frame slug={slug} meta={meta.data} />;
 }
