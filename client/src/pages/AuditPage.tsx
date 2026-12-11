@@ -30,7 +30,7 @@ function describeMeta(m: Record<string, unknown> | null | undefined) {
   if (m.from && typeof m.from === 'string') parts.push(`було: «${m.from}»`);
   if (m.label) parts.push(`«${m.label}»`);
   if (m.username) parts.push(`@${m.username}`);
-  if (m.role) parts.push(`роль: ${m.role}`);
+  if (m.role) parts.push(`роль: ${m.role === 'admin' ? 'адміністратор' : m.role === 'moderator' ? 'модератор' : m.role}`);
   if (m.isActive !== undefined) parts.push(m.isActive ? 'увімкнено' : 'вимкнено');
   return parts.join(' · ');
 }
@@ -48,8 +48,28 @@ export function AuditPage() {
   return (
     <div>
       <h1 className="mb-6 text-2xl font-semibold">Журнал подій</h1>
-      <div className="card overflow-x-auto">
-        <table className="w-full text-sm">
+      <div className="card">
+        {/* One card per event below md. */}
+        <ul className="divide-y divide-slate-100 text-sm md:hidden">
+          {items.map((i) => {
+            const details = describeMeta(i.meta);
+            return (
+              <li key={i.id} className={`space-y-1 px-4 py-3 ${i.action.endsWith('_failed') ? 'bg-red-50/50' : ''}`}>
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="font-medium">{ACTIONS[i.action] ?? i.action}</span>
+                  <span className="shrink-0 text-xs text-slate-500">{formatDate(i.createdAt)}</span>
+                </div>
+                {i.fileTitle && <div className="break-words">{i.fileTitle}</div>}
+                {details && <div className="break-words text-slate-500">{details}</div>}
+                <div className="text-xs text-slate-500">
+                  {i.actorLabel || '—'}
+                  {i.ip && <span className="text-slate-400"> · {i.ip}</span>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+        <table className="hidden w-full text-sm md:table">
           <thead className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th className="px-4 py-2.5 font-medium">Час</th>

@@ -67,13 +67,13 @@ function Header({ file }: { file: FileDetails }) {
       <div className="mt-2 flex flex-wrap items-start gap-3">
         {editing ? (
           <form
-            className="flex flex-1 gap-2"
+            className="flex min-w-0 flex-1 flex-wrap gap-2"
             onSubmit={(e) => {
               e.preventDefault();
               rename.mutate();
             }}
           >
-            <input className="input text-lg font-semibold" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
+            <input className="input min-w-0 flex-1 basis-60 text-lg font-semibold" value={title} onChange={(e) => setTitle(e.target.value)} autoFocus />
             <button className="btn-primary" disabled={!title.trim() || rename.isPending}>
               Зберегти
             </button>
@@ -82,7 +82,7 @@ function Header({ file }: { file: FileDetails }) {
             </button>
           </form>
         ) : (
-          <h1 className="flex-1 text-2xl font-semibold">
+          <h1 className="min-w-0 flex-1 break-words text-2xl font-semibold">
             {file.title}
             {file.canManage && (
               <button className="btn-ghost btn-sm ml-2 align-middle" onClick={() => setEditing(true)} title="Перейменувати">
@@ -99,7 +99,7 @@ function Header({ file }: { file: FileDetails }) {
         {file.author?.displayName} · v{file.versionCount} · оновлено {timeAgo(file.updatedAt)} · {formatBytes(file.sizeBytes)}
       </p>
       <div className="mt-4 flex items-center gap-2 rounded-lg border border-slate-200 bg-surface p-2 pl-3">
-        <span className="text-xs font-medium uppercase tracking-wide text-slate-400">Постійне посилання</span>
+        <span className="hidden text-xs font-medium uppercase tracking-wide text-slate-400 sm:inline">Постійне посилання</span>
         <code className="min-w-0 flex-1 truncate text-sm text-slate-700">{shareLink(file.slug)}</code>
         <CopyButton text={shareLink(file.slug)} />
       </div>
@@ -212,7 +212,7 @@ function AccessSection({ file }: { file: FileDetails }) {
         <div className="divide-y divide-slate-100 rounded-lg border border-slate-200">
           {[...active, ...revoked].map((k) => (
             <div key={k.id} className={`flex flex-wrap items-center gap-3 px-4 py-2.5 ${k.revokedAt ? 'bg-slate-50 text-slate-400' : ''}`}>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-56">
                 <div className="font-medium">
                   {k.label}{' '}
                   {k.revokedAt ? (
@@ -318,14 +318,14 @@ function PasswordReveal({ file, label, password, onClose }: { file: FileDetails;
         <div>
           <div className="label">Посилання</div>
           <div className="flex gap-2">
-            <code className="input truncate">{shareLink(file.slug)}</code>
+            <code className="input min-w-0 truncate">{shareLink(file.slug)}</code>
             <CopyButton text={shareLink(file.slug)} />
           </div>
         </div>
         <div>
           <div className="label">Пароль</div>
           <div className="flex gap-2">
-            <code className="input font-mono text-base tracking-wider">{password}</code>
+            <code className="input min-w-0 font-mono text-base tracking-wider">{password}</code>
             <CopyButton text={password} />
           </div>
         </div>
@@ -372,7 +372,7 @@ function VersionsSection({ file, readOnly }: { file: FileDetails; readOnly?: boo
       {versions.data?.map((v) => (
         <div key={v.number} className="flex flex-wrap items-center gap-3 px-4 py-2.5 text-sm">
           <span className={`badge ${v.isCurrent ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700'}`}>v{v.number}</span>
-          <div className="min-w-0 flex-1">
+          <div className="min-w-0 flex-1 basis-40">
             <div className="truncate">
               {v.note || v.originalFilename || '—'}
               {v.isCurrent && <span className="ml-2 text-xs text-indigo-600">поточна</span>}

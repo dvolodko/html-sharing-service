@@ -63,7 +63,7 @@ function Frame({ slug, meta }: { slug: string; meta: ViewerMeta }) {
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-surface">
       {!barHidden && (
-        <div className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-surface px-3 text-sm">
+        <div className="flex h-12 shrink-0 items-center gap-1 border-b border-slate-200 bg-surface px-2 text-sm sm:gap-3 sm:px-3">
           {meta.access === 'user' && (
             <Link to="/" className="btn-ghost btn-sm" title="До списку документів">
               ←
@@ -76,18 +76,19 @@ function Frame({ slug, meta }: { slug: string; meta: ViewerMeta }) {
             </div>
           </div>
           {outdated && (
-            <button className="btn-primary btn-sm animate-pulse" onClick={load}>
-              Доступна нова версія — оновити
+            <button className="btn-primary btn-sm shrink-0 animate-pulse" onClick={load} title="Доступна нова версія — оновити">
+              <span className="hidden sm:inline">Доступна нова версія — оновити</span>
+              <span className="sm:hidden">Нова версія ↻</span>
             </button>
           )}
-          {meta.access === 'user' && <CopyButton text={shareLink(slug)} label="Посилання" className="btn-ghost btn-sm" />}
+          {meta.access === 'user' && <CopyButton text={shareLink(slug)} label="Посилання" className="btn-ghost btn-sm max-sm:hidden" />}
           {meta.canManage && (
-            <Link to={`/f/${slug}/manage`} className="btn-ghost btn-sm">
+            <Link to={`/f/${slug}/manage`} className="btn-ghost btn-sm max-sm:hidden">
               Керувати
             </Link>
           )}
-          <ThemeToggle className="btn-ghost btn-sm" />
-          <button className="btn-ghost btn-sm" title="На весь екран" onClick={() => frame.current?.requestFullscreen?.()}>
+          <ThemeToggle className="btn-ghost btn-sm max-sm:hidden" />
+          <button className="btn-ghost btn-sm max-sm:hidden" title="На весь екран" onClick={() => frame.current?.requestFullscreen?.()}>
             ⛶
           </button>
           <button className="btn-ghost btn-sm" title="Сховати панель" onClick={() => setBarHidden(true)}>

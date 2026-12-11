@@ -31,15 +31,22 @@ export function AdminUsersPage() {
     onError: (e) => toast(e.message, 'error'),
   });
 
+  function toggleActive(u: AdminUser) {
+    if (u.isActive && !confirm(`Вимкнути ${u.displayName}? Користувача одразу буде виведено з системи.`)) return;
+    patch.mutate({ id: u.id, body: { isActive: !u.isActive } });
+  }
+
   return (
     <div>
       <div className="mb-6 flex items-center gap-3">
         <h1 className="mr-auto text-2xl font-semibold">Користувачі</h1>
         <button className="btn-primary" onClick={() => setCreating(true)}>
-          + Новий користувач
+          + <span className="hidden sm:inline">Новий користувач</span>
+          <span className="sm:hidden">Додати</span>
         </button>
       </div>
-      <div className="card overflow-x-auto">
+      {/* Table on wide screens, one card per user below md. */}
+      <div className="card hidden md:block">
         <table className="w-full text-sm">
           <thead className="border-b border-slate-200 text-left text-xs uppercase tracking-wide text-slate-500">
             <tr>
@@ -56,47 +63,42 @@ export function AdminUsersPage() {
               return (
                 <tr key={u.id} className={u.isActive ? '' : 'bg-slate-50 text-slate-400'}>
                   <td className="px-4 py-2.5">
-                    <div className="font-medium">
-                      {u.displayName} {!u.isActive && <span className="badge bg-slate-200 text-slate-600">вимкнено</span>}
-                    </div>
-                    <div className="text-xs text-slate-500">@{u.username}</div>
+                    <UserName u={u} />
                   </td>
                   <td className="px-4 py-2.5">
-                    <select
-                      className="input w-auto py-1"
-                      value={u.role}
-                      disabled={self}
-                      onChange={(e) => patch.mutate({ id: u.id, body: { role: e.target.value as Role } })}
-                    >
-                      <option value="moderator">{roleLabel.moderator}</option>
-                      <option value="admin">{roleLabel.admin}</option>
-                    </select>
+                    <RoleSelect u={u} self={self} onChange={(role) => patch.mutate({ id: u.id, body: { role } })} />
                   </td>
                   <td className="px-4 py-2.5">{u.fileCount}</td>
                   <td className="px-4 py-2.5" title={formatDate(u.lastLoginAt)}>
                     {u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'ніколи'}
                   </td>
                   <td className="whitespace-nowrap px-4 py-2.5 text-right">
-                    <button className="btn-secondary btn-sm mr-2" onClick={() => setResetting(u)}>
-                      Скинути пароль
-                    </button>
-                    {!self && (
-                      <button
-                        className={u.isActive ? 'btn-danger btn-sm' : 'btn-secondary btn-sm'}
-                        onClick={() =>
-                          (u.isActive ? confirm(`Вимкнути ${u.displayName}? Користувача одразу буде виведено з системи.`) : true) &&
-                          patch.mutate({ id: u.id, body: { isActive: !u.isActive } })
-                        }
-                      >
-                        {u.isActive ? 'Вимкнути' : 'Увімкнути'}
-                      </button>
-                    )}
+                    <UserActions u={u} self={self} onReset={() => setResetting(u)} onToggle={() => toggleActive(u)} />
                   </td>
                 </tr>
               );
             })}
           </tbody>
         </table>
+      </div>
+      <div className="card divide-y divide-slate-100 md:hidden">
+        {users.data?.map((u) => {
+          const self = u.id === me?.id;
+          return (
+            <div key={u.id} className={`space-y-3 p-4 ${u.isActive ? '' : 'bg-slate-50 text-slate-400'}`}>
+              <div className="flex items-start justify-between gap-3">
+                <UserName u={u} />
+                <RoleSelect u={u} self={self} onChange={(role) => patch.mutate({ id: u.id, body: { role } })} />
+              </div>
+              <div className="text-xs text-slate-500">
+                Документів: {u.fileCount} · Останній вхід: {u.lastLoginAt ? timeAgo(u.lastLoginAt) : 'ніколи'}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <UserActions u={u} self={self} onReset={() => setResetting(u)} onToggle={() => toggleActive(u)} />
+              </div>
+            </div>
+          );
+        })}
       </div>
       <p className="mt-3 text-xs text-slate-500">
         Модератори додають і оновлюють власні документи та видають до них паролі. Адміністратори можуть керувати всіма документами й користувачами.
@@ -107,10 +109,45 @@ export function AdminUsersPage() {
   );
 }
 
+function UserName({ u }: { u: AdminUser }) {
+  return (
+    <div className="min-w-0">
+      <div className="font-medium">
+        {u.displayName} {!u.isActive && <span className="badge bg-slate-200 text-slate-600">вимкнено</span>}
+      </div>
+      <div className="truncate text-xs text-slate-500">@{u.username}</div>
+    </div>
+  );
+}
+
+function RoleSelect({ u, self, onChange }: { u: AdminUser; self: boolean; onChange: (role: Role) => void }) {
+  return (
+    <select className="input w-auto shrink-0 py-1" value={u.role} disabled={self} onChange={(e) => onChange(e.target.value as Role)}>
+      <option value="moderator">{roleLabel.moderator}</option>
+      <option value="admin">{roleLabel.admin}</option>
+    </select>
+  );
+}
+
+function UserActions({ u, self, onReset, onToggle }: { u: AdminUser; self: boolean; onReset: () => void; onToggle: () => void }) {
+  return (
+    <>
+      <button className="btn-secondary btn-sm md:mr-2" onClick={onReset}>
+        Скинути пароль
+      </button>
+      {!self && (
+        <button className={u.isActive ? 'btn-danger btn-sm' : 'btn-secondary btn-sm'} onClick={onToggle}>
+          {u.isActive ? 'Вимкнути' : 'Увімкнути'}
+        </button>
+      )}
+    </>
+  );
+}
+
 function PasswordField({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   return (
-    <div className="flex gap-2">
-      <input className="input font-mono" value={value} onChange={(e) => onChange(e.target.value)} minLength={8} autoComplete="new-password" />
+    <div className="flex flex-wrap gap-2">
+      <input className="input min-w-0 flex-1 basis-48 font-mono" value={value} onChange={(e) => onChange(e.target.value)} minLength={8} autoComplete="new-password" />
       <button type="button" className="btn-secondary btn-sm" onClick={() => onChange(generateUserPassword())}>
         Згенерувати
       </button>

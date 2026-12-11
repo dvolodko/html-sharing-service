@@ -78,8 +78,8 @@ export function FilesPage() {
     <div>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <h1 className="mr-auto text-2xl font-semibold">Документи</h1>
-        <input className="input w-56" placeholder="Пошук за назвою…" value={q} onChange={(e) => setQ(e.target.value)} />
-        <select className="input w-52" value={author} onChange={(e) => setAuthor(e.target.value)}>
+        <input className="input order-last w-full sm:order-none sm:w-56" placeholder="Пошук за назвою…" value={q} onChange={(e) => setQ(e.target.value)} />
+        <select className="input order-last w-full sm:order-none sm:w-52" value={author} onChange={(e) => setAuthor(e.target.value)}>
           <option value="">Усі автори</option>
           {authors.data?.map((a) => (
             <option key={a.id} value={a.id}>
@@ -111,8 +111,8 @@ export function FilesPage() {
       ) : (
         <div className="card divide-y divide-slate-100">
           {files.data?.map((f) => (
-            <div key={f.slug} className="group flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3 hover:bg-slate-50">
-              <Link to={`/v/${f.slug}`} className="min-w-0 flex-1">
+            <div key={f.slug} className="group flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-slate-50">
+              <Link to={`/v/${f.slug}`} className="min-w-0 flex-1 basis-56">
                 <div className="truncate font-medium text-slate-900 group-hover:text-indigo-700">{f.title}</div>
                 <div className="text-xs text-slate-500">
                   {f.author?.displayName ?? '—'} · оновлено{' '}
