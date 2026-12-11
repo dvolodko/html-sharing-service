@@ -8,6 +8,7 @@ import { Dropzone } from '../components/Dropzone';
 import { Modal } from '../components/Modal';
 import { useToast } from '../components/Toast';
 import { FullPageSpinner } from '../components/Guards';
+import { PlusIcon } from '../components/PlusIcon';
 
 export function ManagePage() {
   const { slug = '' } = useParams();
@@ -198,7 +199,7 @@ function AccessSection({ file }: { file: FileDetails }) {
       subtitle="Для людей без облікового запису. Створюйте окремий пароль для кожної людини чи групи, щоб за потреби відкликати лише його."
       actions={
         <button className="btn-primary btn-sm" onClick={() => setCreating(true)}>
-          + Новий пароль
+          <PlusIcon size={14} /> Новий пароль
         </button>
       }
     >

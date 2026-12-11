@@ -6,6 +6,7 @@ import { Modal } from '../components/Modal';
 import { CopyButton } from '../components/CopyButton';
 import { useToast } from '../components/Toast';
 import { useMe } from '../auth';
+import { PlusIcon } from '../components/PlusIcon';
 
 type AdminUser = User & { fileCount: number };
 
@@ -41,7 +42,7 @@ export function AdminUsersPage() {
       <div className="mb-6 flex items-center gap-3">
         <h1 className="mr-auto text-2xl font-semibold">Користувачі</h1>
         <button className="btn-primary" onClick={() => setCreating(true)}>
-          + <span className="hidden sm:inline">Новий користувач</span>
+          <PlusIcon /> <span className="hidden sm:inline">Новий користувач</span>
           <span className="sm:hidden">Додати</span>
         </button>
       </div>

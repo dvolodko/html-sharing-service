@@ -7,6 +7,7 @@ import { CopyButton } from '../components/CopyButton';
 import { UploadModal } from '../components/UploadModal';
 import { isHtmlFile } from '../components/Dropzone';
 import { FullPageSpinner } from '../components/Guards';
+import { PlusIcon } from '../components/PlusIcon';
 
 export function FilesPage() {
   const [params, setParams] = useSearchParams();
@@ -94,7 +95,7 @@ export function FilesPage() {
             setUploadOpen(true);
           }}
         >
-          <span className="text-base leading-none">+</span> Додати
+          <PlusIcon /> Додати
         </button>
       </div>
 

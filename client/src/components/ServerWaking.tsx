@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 
 const SHOW_AFTER_MS = 1000;
-const EXPECTED_SEC = 60;
+const EXPECTED_SEC = 25;
 
 /**
  * While `active`, returns whether the wait is long enough to assume the
- * server is asleep, and seconds left of the usual 60 s wake-up.
+ * server is asleep, and seconds left of the usual wake-up (15-20 s observed on Render free).
  */
 export function useWakeCountdown(active: boolean) {
   const [startedAt, setStartedAt] = useState<number | null>(null);
@@ -35,7 +35,7 @@ function WakingMessage({ remaining, compact }: { remaining: number; compact?: bo
       {!compact && <h1 className="text-lg font-semibold">Сервер прокидається</h1>}
       <p className="max-w-sm text-sm text-slate-500">
         {remaining > 0
-          ? 'Зазвичай це не займає довше 60 секунд. Будь ласка, зачекайте…'
+          ? 'Зазвичай це не займає довше 25 секунд. Будь ласка, зачекайте…'
           : 'Це триває трохи довше, ніж зазвичай. Ще кілька секунд…'}
       </p>
       {remaining > 0 && (
