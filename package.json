@@ -1,0 +1,12 @@
+{
+  "name": "html-share",
+  "private": true,
+  "scripts": {
+    "install:all": "npm --prefix server ci && npm --prefix client ci",
+    "dev:server": "npm --prefix server run dev",
+    "dev:memory": "npm --prefix server run dev:memory",
+    "dev:client": "npm --prefix client run dev",
+    "test": "npm --prefix server test",
+    "build": "npm --prefix server run build && npm --prefix client run build"
+  }
+}

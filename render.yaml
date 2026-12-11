@@ -1,0 +1,26 @@
+# Render Blueprint: New > Blueprint > select this repository.
+services:
+  - type: web
+    name: html-share-api
+    runtime: node
+    rootDir: server
+    region: frankfurt
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CONTENT_TOKEN_SECRET
+        generateValue: true
+      - key: MAX_UPLOAD_MB
+        value: "4"
