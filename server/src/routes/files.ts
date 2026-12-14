@@ -18,6 +18,7 @@ import {
   getFileBySlug,
 } from '../services/files.js';
 import { generatePassword, hashPassword } from '../services/passwords.js';
+import { open, seal } from '../services/secretBox.js';
 import { signContent } from '../services/tokens.js';
 import { badRequest, HttpError, notFound } from '../services/errors.js';
 import { audit } from '../services/audit.js';
@@ -253,6 +254,7 @@ export function filesRouter() {
       fileId: file._id,
       label,
       passwordHash: await hashPassword(password),
+      passwordSealed: seal(password),
       createdBy: req.user!._id,
     });
     audit(req, { action: 'key_create', file, meta: { label } });
@@ -265,6 +267,18 @@ export function filesRouter() {
     if (!key) throw notFound('Пароль не знайдено');
     return key;
   }
+
+  /** Show an existing password again, e.g. to resend it to someone who lost it. */
+  r.get('/files/:slug/keys/:id/password', async (req, res) => {
+    const file = await getFileBySlug(req.params.slug);
+    assertCanManage(req.user, file);
+    const key = await loadKey(file._id, req.params.id);
+    if (key.revokedAt) throw badRequest('Пароль відкликано');
+    const password = open(key.passwordSealed);
+    if (!password) throw badRequest('Цей пароль не можна показати: його створено до появи цієї функції. Згенеруйте новий.');
+    audit(req, { action: 'key_reveal', file, meta: { label: key.label } });
+    res.set('Cache-Control', 'no-store').json({ password });
+  });
 
   r.post('/files/:slug/keys/:id/revoke', async (req, res) => {
     const file = await getFileBySlug(req.params.slug);
@@ -285,6 +299,7 @@ export function filesRouter() {
     const key = await loadKey(file._id, req.params.id);
     const password = generatePassword();
     key.passwordHash = await hashPassword(password);
+    key.passwordSealed = seal(password);
     key.generation += 1;
     key.revokedAt = null;
     await key.save();

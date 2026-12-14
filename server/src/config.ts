@@ -18,6 +18,7 @@ export function loadConfig() {
     mongoUri: required('MONGODB_URI'),
     jwtSecret: required('JWT_SECRET'),
     contentTokenSecret: required('CONTENT_TOKEN_SECRET'),
+    passwordEncryptionKey: process.env.PASSWORD_ENCRYPTION_KEY || required('CONTENT_TOKEN_SECRET'),
     appOrigin: trimSlash(process.env.APP_ORIGIN || 'http://localhost:5173'),
     contentOrigin: trimSlash(contentOrigin),
     maxUploadBytes: Math.round(Number(process.env.MAX_UPLOAD_MB ?? 4) * 1024 * 1024),

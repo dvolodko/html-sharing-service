@@ -6,6 +6,8 @@ const accessKeySchema = new Schema(
     fileId: { type: Types.ObjectId, ref: 'File', required: true, index: true },
     label: { type: String, required: true, trim: true },
     passwordHash: { type: String, required: true },
+    /** Encrypted copy for showing the password again (services/secretBox). Null for keys made before this existed. */
+    passwordSealed: { type: String, default: null },
     createdBy: { type: Types.ObjectId, ref: 'User', required: true },
     revokedAt: { type: Date, default: null },
     /** Incremented on regenerate: viewer sessions carrying an older generation stop working. */
@@ -27,6 +29,7 @@ export function publicKey(k: AccessKeyDoc) {
     revokedAt: k.revokedAt ?? null,
     lastUsedAt: k.lastUsedAt ?? null,
     useCount: k.useCount,
+    canReveal: !!k.passwordSealed,
     createdAt: k.createdAt,
     updatedAt: k.updatedAt,
   };

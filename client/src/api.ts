@@ -105,6 +105,8 @@ export interface AccessKey {
   revokedAt: string | null;
   lastUsedAt: string | null;
   useCount: number;
+  /** False for keys created before passwords could be shown again. */
+  canReveal: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -9,6 +9,7 @@ import { Modal } from '../components/Modal';
 import { useToast } from '../components/Toast';
 import { FullPageSpinner } from '../components/Guards';
 import { PlusIcon } from '../components/PlusIcon';
+import { Icon } from '../components/Icon';
 
 export function ManagePage() {
   const { slug = '' } = useParams();
@@ -62,8 +63,9 @@ function Header({ file }: { file: FileDetails }) {
 
   return (
     <div>
-      <Link to="/" className="text-sm text-slate-500 hover:text-slate-800">
-        ← Документи
+      <Link to="/" className="-ml-1 inline-flex items-center gap-1.5 rounded-md py-1 pl-1 pr-2 text-sm font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+        <Icon name="back" size={18} />
+        Документи
       </Link>
       <div className="mt-2 flex flex-wrap items-start gap-3">
         {editing ? (
@@ -170,7 +172,20 @@ function AccessSection({ file }: { file: FileDetails }) {
   const qc = useQueryClient();
   const toast = useToast();
   const [creating, setCreating] = useState(false);
-  const [revealed, setRevealed] = useState<{ label: string; password: string } | null>(null);
+  const [revealed, setRevealed] = useState<{ label: string; password: string; again?: boolean } | null>(null);
+  const [revealing, setRevealing] = useState<string | null>(null);
+
+  async function showPassword(key: AccessKey) {
+    setRevealing(key.id);
+    try {
+      const { password } = await api<{ password: string }>(`/files/${file.slug}/keys/${key.id}/password`);
+      setRevealed({ label: key.label, password, again: true });
+    } catch (e) {
+      toast((e as Error).message, 'error');
+    } finally {
+      setRevealing(null);
+    }
+  }
   const keys = useQuery({
     queryKey: ['keys', file.slug],
     queryFn: () => api<{ keys: AccessKey[] }>(`/files/${file.slug}/keys`).then((r) => r.keys),
@@ -226,7 +241,15 @@ function AccessSection({ file }: { file: FileDetails }) {
                   створено {formatDate(k.createdAt)} · {k.lastUsedAt ? `останній вхід ${timeAgo(k.lastUsedAt)}` : 'ще не використовувався'}
                   {k.useCount ? ` · входів: ${k.useCount}` : ''}
                 </div>
+                {!k.revokedAt && !k.canReveal && (
+                  <div className="mt-0.5 text-xs text-amber-800">Цей пароль створено до появи перегляду, тож показати його не можна. Щоб надіслати доступ ще раз, згенеруйте новий.</div>
+                )}
               </div>
+              {!k.revokedAt && k.canReveal && (
+                <button className="btn-secondary btn-sm" disabled={revealing === k.id} onClick={() => showPassword(k)}>
+                  <Icon name="eye" size={14} /> Показати доступ
+                </button>
+              )}
               {!k.revokedAt && (
                 <button
                   className="btn-danger btn-sm"
@@ -309,13 +332,28 @@ function CreateKeyModal({ slug, onClose, onCreated }: { slug: string; onClose: (
   );
 }
 
-function PasswordReveal({ file, label, password, onClose }: { file: FileDetails; label: string; password: string; onClose: () => void }) {
+function PasswordReveal({
+  file,
+  label,
+  password,
+  again,
+  onClose,
+}: {
+  file: FileDetails;
+  label: string;
+  password: string;
+  /** Showing an existing password (not a freshly created one). */
+  again?: boolean;
+  onClose: () => void;
+}) {
   return (
-    <Modal title={`Пароль для «${label}»`} onClose={onClose}>
+    <Modal title={`Доступ для «${label}»`} onClose={onClose}>
       <div className="space-y-4">
-        <div className="rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Збережіть або надішліть пароль зараз: його показано лише один раз. Якщо загубите, згенеруйте новий.
-        </div>
+        {!again && (
+          <div className="rounded-lg bg-indigo-50 px-3 py-2 text-sm text-indigo-700">
+            Надішліть посилання й пароль людині. Пізніше їх можна знову відкрити кнопкою «Показати доступ».
+          </div>
+        )}
         <div>
           <div className="label">Посилання</div>
           <div className="flex gap-2">

@@ -18,6 +18,7 @@ const ACTIONS: Record<string, string> = {
   key_revoke: 'Відкликано пароль доступу',
   key_regenerate: 'Перегенеровано пароль доступу',
   key_delete: 'Видалено пароль доступу',
+  key_reveal: 'Переглянуто пароль доступу',
   viewer_unlock: 'Відкрито за паролем',
   viewer_unlock_failed: 'Невірний пароль доступу',
 };

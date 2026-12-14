@@ -56,6 +56,28 @@ describe('viewer access by named password', () => {
     expect((await newAgent().post(`/api/v/${slug}/unlock`).set(H).send({ password: regen.body.password })).status).toBe(200);
   });
 
+  it('shows an existing password again to the owner only', async () => {
+    const { owner, slug, keyId, password } = await setup();
+    const list = await owner.get(`/api/files/${slug}/keys`);
+    expect(list.body.keys[0]).toMatchObject({ canReveal: true });
+    expect(JSON.stringify(list.body)).not.toContain(password);
+
+    const shown = await owner.get(`/api/files/${slug}/keys/${keyId}/password`);
+    expect(shown.status).toBe(200);
+    expect(shown.body.password).toBe(password);
+    expect(shown.headers['cache-control']).toBe('no-store');
+
+    const stranger = await loginAs('boris');
+    expect((await stranger.get(`/api/files/${slug}/keys/${keyId}/password`)).status).toBe(403);
+    expect((await newAgent().get(`/api/files/${slug}/keys/${keyId}/password`)).status).toBe(401);
+
+    const regen = await owner.post(`/api/files/${slug}/keys/${keyId}/regenerate`).set(H);
+    expect((await owner.get(`/api/files/${slug}/keys/${keyId}/password`)).body.password).toBe(regen.body.password);
+
+    await owner.post(`/api/files/${slug}/keys/${keyId}/revoke`).set(H);
+    expect((await owner.get(`/api/files/${slug}/keys/${keyId}/password`)).status).toBe(400);
+  });
+
   it('never exposes password hashes', async () => {
     const { owner, slug } = await setup();
     const keys = await owner.get(`/api/files/${slug}/keys`);
