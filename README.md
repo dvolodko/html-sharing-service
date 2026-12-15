@@ -98,7 +98,8 @@ Claude може сам читати документ із сервісу, вно
 
 1. У застосунку: меню профілю → **Профіль і API-токени** → **Новий токен**. Токен показується один раз.
 2. **Claude Code:** скопіюйте з вікна готову команду й виконайте її в терміналі один раз:
-   `claude mcp add --transport http --scope user --header "Authorization: Bearer hs_…" html-share https://<render-сервіс>.onrender.com/mcp`.
+   `claude mcp add --transport http --scope user html-share https://<render-сервіс>.onrender.com/mcp --header "Authorization: Bearer hs_…"`.
+   Якщо Claude Code встановлено лише як розширення VS Code, команди `claude` у терміналі немає: замість неї вкажіть повний шлях до програми з розширення, напр. `"$USERPROFILE/.vscode/extensions/anthropic.claude-code-<версія>-win32-x64/resources/native-binary/claude.exe"`.
    Після цього перезапустіть сесію Claude Code.
 3. **Claude.ai** (веб і десктоп): Settings → Connectors → Add custom connector, адреса `https://<render-сервіс>.onrender.com/mcp`, заголовок запиту `Authorization: Bearer hs_…`. Для робочого акаунта власник організації може мати потребу дозволити власні конектори.
 

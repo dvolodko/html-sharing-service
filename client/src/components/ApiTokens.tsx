@@ -9,9 +9,9 @@ import { useToast } from './Toast';
 
 const SERVER_NAME = 'html-share';
 
-/** Ready-to-paste command; options go before the server name. */
+/** Ready-to-paste command. --header is variadic, so it must come after the name and URL. */
 function claudeCodeCommand(mcpUrl: string, secret: string) {
-  return `claude mcp add --transport http --scope user --header "Authorization: Bearer ${secret}" ${SERVER_NAME} ${mcpUrl}`;
+  return `claude mcp add --transport http --scope user ${SERVER_NAME} ${mcpUrl} --header "Authorization: Bearer ${secret}"`;
 }
 
 export function ApiTokensSection() {
