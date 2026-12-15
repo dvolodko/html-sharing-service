@@ -43,6 +43,21 @@ export function tokensRouter() {
     res.json({ token: publicToken(doc) });
   });
 
+  /** Lost or leaked token: issue a new one under the same name and revoke this one at once. */
+  r.post('/:id/rotate', async (req, res) => {
+    if (!Types.ObjectId.isValid(req.params.id)) throw notFound('Токен не знайдено');
+    const old = await ApiToken.findOneAndUpdate(
+      { _id: req.params.id, userId: req.user!._id, revokedAt: null },
+      { $set: { revokedAt: new Date() } },
+      { returnDocument: 'after' },
+    );
+    if (!old) throw notFound('Активний токен не знайдено');
+    const { token, tokenHash, prefix } = generateApiToken();
+    const doc = await ApiToken.create({ userId: req.user!._id, name: old.name, tokenHash, prefix });
+    audit(req, { action: 'token_rotate', meta: { label: old.name } });
+    res.status(201).json({ token: publicToken(doc), secret: token });
+  });
+
   r.delete('/:id', async (req, res) => {
     if (!Types.ObjectId.isValid(req.params.id)) throw notFound('Токен не знайдено');
     const doc = await ApiToken.findOne({ _id: req.params.id, userId: req.user!._id });

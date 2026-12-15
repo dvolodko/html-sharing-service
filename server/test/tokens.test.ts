@@ -76,6 +76,23 @@ describe('API tokens', () => {
     expect((await second('/api/files')).status).toBe(401);
   });
 
+  it('replaces a token: same name, new secret, old one revoked at once', async () => {
+    const { owner, bearer, tokenId } = await setup();
+    const extra = await owner.post('/api/tokens').set(H).send({ name: 'Ноутбук' });
+
+    const rotated = await owner.post(`/api/tokens/${tokenId}/rotate`).set(H);
+    expect(rotated.status).toBe(201);
+    expect(rotated.body.token.name).toBe('Claude Code');
+    expect((await bearer('/api/files')).status).toBe(401);
+    const fresh = await request(createApp()).get('/api/files').set('Authorization', `Bearer ${rotated.body.secret}`);
+    expect(fresh.status).toBe(200);
+    // Other tokens are untouched.
+    const other = await request(createApp()).get('/api/files').set('Authorization', `Bearer ${extra.body.secret}`);
+    expect(other.status).toBe(200);
+    // A revoked token cannot be rotated again.
+    expect((await owner.post(`/api/tokens/${tokenId}/rotate`).set(H)).status).toBe(404);
+  });
+
   it('rejects unknown tokens instead of falling back to the session cookie', async () => {
     const owner = await loginAs('anna');
     expect((await owner.get('/api/files').set('Authorization', 'Bearer hs_nope')).status).toBe(401);
