@@ -49,6 +49,8 @@ describe('MCP server', () => {
     const slug = await upload(agent, '<h1>Етап 1</h1><p>Погодження</p>');
     const client = await connect(secret);
 
+    expect(client.getInstructions()).toContain('http://app.test/v/<slug>');
+    expect(client.getInstructions()).toContain('before looking for files on disk');
     const tools = (await client.listTools()).tools.map((t) => t.name).sort();
     expect(tools).toEqual(['create_document', 'edit_document', 'get_document', 'list_documents', 'update_document']);
 
