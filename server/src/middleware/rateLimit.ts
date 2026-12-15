@@ -16,3 +16,7 @@ export const createLoginLimiter = () =>
 /** Failed viewer-password attempts: 20 per 15 minutes per IP. */
 export const createUnlockLimiter = () =>
   rateLimit({ ...common, windowMs: 15 * 60 * 1000, limit: 20, skipSuccessfulRequests: true });
+
+/** Requests with a bad API token: 30 per 15 minutes per IP. Only counts failures. */
+export const createTokenLimiter = () =>
+  rateLimit({ ...common, windowMs: 15 * 60 * 1000, limit: 30, skipSuccessfulRequests: true });

@@ -18,7 +18,11 @@ export function audit(req: Request | null, input: AuditInput) {
     action: input.action,
     actorType: input.actorType ?? (user ? 'user' : 'system'),
     actorId: input.actorId ?? user?._id ?? null,
-    actorLabel: input.actorLabel ?? (user ? `${user.displayName} (@${user.username})` : ''),
+    actorLabel:
+      input.actorLabel ??
+      (user
+        ? `${user.displayName} (@${user.username})${req?.apiToken ? ` · токен «${req.apiToken.name}»` : ''}`
+        : ''),
     fileId: input.file?._id ?? null,
     fileTitle: input.file?.title ?? '',
     meta: input.meta ?? {},

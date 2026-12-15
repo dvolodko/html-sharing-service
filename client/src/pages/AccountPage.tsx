@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { api } from '../api';
 import { useToast } from '../components/Toast';
 import { useMe } from '../auth';
+import { ApiTokensSection } from '../components/ApiTokens';
 
 export function AccountPage() {
   const { data: me } = useMe();
@@ -31,12 +32,14 @@ export function AccountPage() {
   }
 
   return (
-    <div className="max-w-md">
-      <h1 className="mb-1 text-2xl font-semibold">Обліковий запис</h1>
-      <p className="mb-6 text-sm text-slate-500">
-        {me?.displayName} · @{me?.username}
-      </p>
-      <form onSubmit={submit} className="card space-y-4 p-6">
+    <div className="max-w-3xl space-y-6">
+      <div>
+        <h1 className="mb-1 text-2xl font-semibold">Обліковий запис</h1>
+        <p className="text-sm text-slate-500">
+          {me?.displayName} · @{me?.username}
+        </p>
+      </div>
+      <form onSubmit={submit} className="card max-w-md space-y-4 p-6">
         <h2 className="font-semibold">Змінити пароль</h2>
         <div>
           <label className="label">Поточний пароль</label>
@@ -55,6 +58,7 @@ export function AccountPage() {
           Змінити пароль
         </button>
       </form>
+      <ApiTokensSection />
     </div>
   );
 }

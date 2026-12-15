@@ -111,6 +111,15 @@ export interface AccessKey {
   updatedAt: string;
 }
 
+export interface ApiTokenInfo {
+  id: string;
+  name: string;
+  prefix: string;
+  lastUsedAt: string | null;
+  revokedAt: string | null;
+  createdAt: string;
+}
+
 export interface AuditItem {
   id: string;
   action: string;

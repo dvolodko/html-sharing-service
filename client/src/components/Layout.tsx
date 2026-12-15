@@ -85,7 +85,7 @@ export function Layout() {
                     @{me?.username} · {roleText}
                   </div>
                   <Link to="/account" className="block px-3 py-2 text-sm hover:bg-slate-50">
-                    Змінити пароль
+                    Профіль і API-токени
                   </Link>
                   <button className="block w-full px-3 py-2 text-left text-sm text-red-600 hover:bg-slate-50" onClick={signOut}>
                     Вийти
@@ -123,7 +123,7 @@ export function Layout() {
                 </div>
               </div>
               <NavLink to="/account" className={mobileNav}>
-                Змінити пароль
+                Профіль і API-токени
               </NavLink>
               <button className="block w-full rounded-lg px-3 py-2.5 text-left font-medium text-red-600 hover:bg-slate-50" onClick={signOut}>
                 Вийти

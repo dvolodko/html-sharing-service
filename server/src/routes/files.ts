@@ -22,6 +22,7 @@ import { open, seal } from '../services/secretBox.js';
 import { signContent } from '../services/tokens.js';
 import { badRequest, HttpError, notFound } from '../services/errors.js';
 import { audit } from '../services/audit.js';
+import { readHtml } from '../services/documents.js';
 
 const newSlug = customAlphabet('23456789abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ', 10);
 
@@ -226,6 +227,15 @@ export function filesRouter() {
     );
     audit(req, { action: 'version_restore', file: result.file, meta: { from: n, number: result.version.number } });
     res.status(201).json({ number: result.version.number });
+  });
+
+  /** Raw HTML of the current (or ?version=n) version, for programs that edit documents. */
+  r.get('/files/:slug/html', async (req, res) => {
+    const file = await getFileBySlug(req.params.slug);
+    const n = req.query.version ? Number(req.query.version) : undefined;
+    if (n !== undefined && !Number.isInteger(n)) throw badRequest('Некоректний номер версії');
+    const { version, html } = await readHtml(file, n);
+    res.set('X-Document-Version', String(version)).type('text/plain; charset=utf-8').send(html);
   });
 
   /** Signed iframe URL for a specific (old) version; current version is served via /v/:slug. */

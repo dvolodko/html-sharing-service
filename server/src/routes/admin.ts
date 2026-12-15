@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { Types } from 'mongoose';
 import { z } from 'zod';
 import { ROLES, User, publicUser } from '../models/User.js';
+import { ApiToken } from '../models/ApiToken.js';
 import { AuditLog } from '../models/AuditLog.js';
 import { FileModel } from '../models/File.js';
 import { requireAdmin } from '../middleware/auth.js';
@@ -102,6 +103,8 @@ export function adminRouter() {
     user.passwordHash = await hashPassword(password);
     user.tokenVersion += 1; // ends all of the user's sessions
     await user.save();
+    // A reset usually means the account may be compromised: its API tokens go too.
+    await ApiToken.updateMany({ userId: user._id, revokedAt: null }, { $set: { revokedAt: new Date() } });
     audit(req, { action: 'password_reset', meta: { username: user.username } });
     res.json({ ok: true });
   });

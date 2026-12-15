@@ -19,6 +19,8 @@ const ACTIONS: Record<string, string> = {
   key_regenerate: 'Перегенеровано пароль доступу',
   key_delete: 'Видалено пароль доступу',
   key_reveal: 'Переглянуто пароль доступу',
+  token_create: 'Створено API-токен',
+  token_revoke: 'Відкликано API-токен',
   viewer_unlock: 'Відкрито за паролем',
   viewer_unlock_failed: 'Невірний пароль доступу',
 };

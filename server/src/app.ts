@@ -2,13 +2,16 @@ import express from 'express';
 import cookieParser from 'cookie-parser';
 import helmet from 'helmet';
 import mongoose from 'mongoose';
-import { loadUser, requireCustomHeader } from './middleware/auth.js';
+import { loadUser, requireCustomHeader, restrictApiToken } from './middleware/auth.js';
+import { createTokenLimiter } from './middleware/rateLimit.js';
 import { errorHandler } from './middleware/errors.js';
 import { authRouter } from './routes/auth.js';
 import { filesRouter } from './routes/files.js';
 import { viewerRouter } from './routes/viewer.js';
 import { adminRouter } from './routes/admin.js';
 import { contentRouter } from './routes/content.js';
+import { tokensRouter } from './routes/tokens.js';
+import { mcpRouter } from './routes/mcp.js';
 
 export function createApp() {
   const app = express();
@@ -18,6 +21,8 @@ export function createApp() {
 
   // Uploaded HTML: own security headers, no API middleware.
   app.use('/content', contentRouter());
+  // MCP for Claude: API-token auth, own body limit. Served by Render directly.
+  app.use('/mcp', mcpRouter());
 
   const api = express.Router();
   api.use(helmet());
@@ -26,7 +31,10 @@ export function createApp() {
     next();
   });
   api.use(express.json({ limit: '100kb' }));
+  const tokenLimiter = createTokenLimiter();
+  api.use((req, res, next) => (req.get('Authorization') ? tokenLimiter(req, res, next) : next()));
   api.use(loadUser);
+  api.use(restrictApiToken);
   api.use(requireCustomHeader);
 
   api.get('/health', (_req, res) => {
@@ -34,6 +42,7 @@ export function createApp() {
   });
   api.use('/auth', authRouter());
   api.use('/admin', adminRouter());
+  api.use('/tokens', tokensRouter());
   api.use(viewerRouter());
   api.use(filesRouter());
   api.use((_req, res) => {
