@@ -15,5 +15,9 @@ const auditSchema = new Schema(
   { timestamps: { createdAt: true, updatedAt: false } },
 );
 auditSchema.index({ createdAt: -1 });
+// For the audit filters (each combined with newest-first order).
+auditSchema.index({ actorId: 1, createdAt: -1 });
+auditSchema.index({ fileId: 1, createdAt: -1 });
+auditSchema.index({ action: 1, createdAt: -1 });
 
 export const AuditLog = model('AuditLog', auditSchema);

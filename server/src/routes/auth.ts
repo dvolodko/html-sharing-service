@@ -28,7 +28,13 @@ export function authRouter() {
     const user = await User.findOne({ username });
     const ok = await verifyPassword(password, user?.passwordHash ?? DUMMY_HASH);
     if (!user || !ok || !user.isActive) {
-      audit(req, { action: 'login_failed', actorType: 'system', actorLabel: username });
+      // Linked to the account when the login exists, so the person filter in the audit log finds it.
+      audit(req, {
+        action: 'login_failed',
+        actorType: 'system',
+        actorId: user?._id ?? null,
+        actorLabel: user ? `${user.displayName} (@${user.username})` : username,
+      });
       throw unauthorized('Невірний логін або пароль');
     }
     user.lastLoginAt = new Date();

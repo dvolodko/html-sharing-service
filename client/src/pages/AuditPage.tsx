@@ -1,4 +1,5 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { useInfiniteQuery, useQuery } from '@tanstack/react-query';
+import { useSearchParams } from 'react-router';
 import { api, type AuditItem } from '../api';
 import { formatDate } from '../format';
 
@@ -39,12 +40,53 @@ function describeMeta(m: Record<string, unknown> | null | undefined) {
   return parts.join(' · ');
 }
 
+interface AuditFilterOptions {
+  groups: { key: string; label: string }[];
+  users: { id: string; displayName: string; username: string }[];
+  files: { id: string; title: string }[];
+}
+
+const FILTER_KEYS = ['group', 'user', 'file', 'from', 'to'] as const;
+
+/** Local calendar day (YYYY-MM-DD) to the instant it starts; `nextDay` gives the end of that day. */
+function dayStart(day: string, nextDay = false) {
+  const d = new Date(`${day}T00:00`);
+  if (nextDay) d.setDate(d.getDate() + 1);
+  return d.toISOString();
+}
+
 export function AuditPage() {
+  const [params, setParams] = useSearchParams();
+  const f = Object.fromEntries(FILTER_KEYS.map((k) => [k, params.get(k) ?? ''])) as Record<(typeof FILTER_KEYS)[number], string>;
+  const active = FILTER_KEYS.some((k) => f[k]);
+  const options = useQuery({
+    queryKey: ['audit-filters'],
+    queryFn: () => api<AuditFilterOptions>('/admin/audit/filters'),
+    staleTime: 60_000,
+  });
+
+  function setFilter(key: (typeof FILTER_KEYS)[number], value: string) {
+    const next = new URLSearchParams(params);
+    if (value) next.set(key, value);
+    else next.delete(key);
+    setParams(next, { replace: true });
+  }
+
+  const query = new URLSearchParams({ limit: '100' });
+  if (f.group) query.set('group', f.group);
+  if (f.user) query.set('user', f.user);
+  if (f.file) query.set('file', f.file);
+  if (f.from) query.set('from', dayStart(f.from));
+  if (f.to) query.set('to', dayStart(f.to, true));
+
   const q = useInfiniteQuery({
-    queryKey: ['audit'],
+    queryKey: ['audit', query.toString()],
     initialPageParam: '',
-    queryFn: ({ pageParam }) =>
-      api<{ items: AuditItem[] }>(`/admin/audit?limit=100${pageParam ? `&before=${encodeURIComponent(pageParam)}` : ''}`).then((r) => r.items),
+    queryFn: ({ pageParam }) => {
+      const qs = new URLSearchParams(query);
+      if (pageParam) qs.set('before', pageParam);
+      return api<{ items: AuditItem[] }>(`/admin/audit?${qs}`).then((r) => r.items);
+    },
     getNextPageParam: (last) => (last.length === 100 ? last[last.length - 1].createdAt : undefined),
   });
   const items = q.data?.pages.flat() ?? [];
@@ -52,6 +94,59 @@ export function AuditPage() {
   return (
     <div>
       <h1 className="mb-6 text-2xl font-semibold">Журнал подій</h1>
+      <div className="card mb-4 grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1.2fr_auto_auto]">
+        <label className="block">
+          <span className="label">Подія</span>
+          <select className="input" value={f.group} onChange={(e) => setFilter('group', e.target.value)}>
+            <option value="">Усі події</option>
+            {options.data?.groups.map((g) => (
+              <option key={g.key} value={g.key}>
+                {g.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">Хто</span>
+          <select className="input" value={f.user} onChange={(e) => setFilter('user', e.target.value)}>
+            <option value="">Усі співробітники</option>
+            {options.data?.users.map((u) => (
+              <option key={u.id} value={u.id}>
+                {u.displayName} (@{u.username})
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">Документ</span>
+          <select className="input" value={f.file} onChange={(e) => setFilter('file', e.target.value)}>
+            <option value="">Усі документи</option>
+            {options.data?.files.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.title}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="label">З дати</span>
+          <input type="date" className="input" value={f.from} max={f.to || undefined} onChange={(e) => setFilter('from', e.target.value)} />
+        </label>
+        <label className="block">
+          <span className="label">По дату</span>
+          <input type="date" className="input" value={f.to} min={f.from || undefined} onChange={(e) => setFilter('to', e.target.value)} />
+        </label>
+        {active && (
+          <div className="flex items-center justify-between gap-3 sm:col-span-2 lg:col-span-5">
+            <span className="text-xs text-slate-500">
+              {q.isLoading ? 'Пошук…' : `Знайдено: ${items.length}${q.hasNextPage ? '+' : ''}`}
+            </span>
+            <button className="btn-ghost btn-sm" onClick={() => setParams(new URLSearchParams(), { replace: true })}>
+              Скинути фільтри
+            </button>
+          </div>
+        )}
+      </div>
       <div className="card">
         {/* One card per event below md. */}
         <ul className="divide-y divide-slate-100 text-sm md:hidden">
@@ -99,7 +194,9 @@ export function AuditPage() {
           </tbody>
         </table>
         {q.isLoading && <p className="p-4 text-sm text-slate-500">Завантаження…</p>}
-        {!q.isLoading && items.length === 0 && <p className="p-4 text-sm text-slate-500">Подій ще немає.</p>}
+        {!q.isLoading && items.length === 0 && (
+          <p className="p-4 text-sm text-slate-500">{active ? 'За цими фільтрами подій немає.' : 'Подій ще немає.'}</p>
+        )}
       </div>
       {q.hasNextPage && (
         <button className="btn-secondary mt-4" disabled={q.isFetchingNextPage} onClick={() => q.fetchNextPage()}>
